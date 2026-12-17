@@ -273,6 +273,41 @@ button.pri{min-height:54px}
 .cflt button{flex:0 0 auto;min-height:40px;padding:0 14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:500}
 .cflt button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .cflt .n{opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* ---- Revisión de alineación ---- */
+.row{grid-template-columns:repeat(12,minmax(0,1fr))}
+.row>.rt{grid-column:span 10}
+.row>.x{grid-column:span 2;height:50px;min-height:50px;width:100%}
+.row>div:nth-child(n+3):nth-child(-n+5){grid-column:span 4}
+.row .r2>div:only-child{grid-column:1/-1}
+.row .r2{gap:10px}
+.dg>div:last-child:nth-child(odd){grid-column:1/-1}
+.tabs button{flex:1 1 0;min-width:0;max-width:none;padding-left:2px;padding-right:2px;white-space:nowrap}
+@media (max-width:380px){input:not([type=checkbox]):not([type=radio]),select{padding-left:12px;padding-right:12px}.tabs button{font-size:10.5px}}
+.grid{align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid input,.grid select{min-width:0;max-width:100%}
+input[type=date]{min-width:0}
+.orow{margin-bottom:0}
+#optg{display:grid;gap:12px}
+#optg .rcol{gap:12px}
+#optg>.orow.oz{display:none!important}
+#optg>.orow{position:relative}
+#optg>.orow.oR0{grid-template-columns:minmax(0,1fr)}
+#optg>.orow.oR0>.rcol{position:absolute;visibility:hidden;width:0;height:0;overflow:hidden;margin:0;padding:0}
+#optg>.orow.oL0{grid-template-columns:minmax(0,1fr)}
+#optg>.orow.oL0>div:first-child{position:absolute;visibility:hidden;width:0;height:0;overflow:hidden;margin:0;padding:0}
+#optg>.orow.oE{align-items:end}
+#optg>:not(.orow){margin-bottom:0}
+#optg label[style*="min-height"]{display:flex;align-items:flex-end}
+.ptab td:first-child{line-height:1.2;font-size:14px}
+.ptab td{vertical-align:middle}
+#pg td:first-child{width:26%}
+#pg input{padding-left:6px;padding-right:6px;text-align:center}
+details>summary{display:flex;gap:9px;align-items:flex-start;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";flex:none;width:0;height:0;margin-top:7px;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){details>summary::before{transition:none}}
 </style>
 </head>
 <body>
@@ -2188,5 +2223,22 @@ function safe(){try{init()}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe);else safe();
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 28-Nov 21:58</div></body>
+<script>
+/* Alineación de las opciones: oculta filas vacías, da ancho completo al campo que queda solo e iguala la altura de las etiquetas de cada fila */
+(function(){
+ var o=document.getElementById('optg');if(!o)return;
+ var busy=false,t=0,obs;
+ function anc(e,c){for(var n=e;n&&n!==c;n=n.parentNode){if(n.hidden)return false;if(getComputedStyle(n).display==='none')return false}return true}
+ function vis(c){if(!c||c.hidden)return false;var els=c.querySelectorAll('label,select,input,textarea,button');for(var i=0;i<els.length;i++){if(anc(els[i],c))return true}return false}
+ function fl(c){var ls=c.querySelectorAll('label');for(var i=0;i<ls.length;i++){if(ls[i].classList.contains('ck'))continue;if(anc(ls[i],c))return ls[i]}return null}
+ function eq(L,R,both){var a=fl(L),b=fl(R);if(a)a.style.minHeight='';if(b)b.style.minHeight='';if(!both||!a||!b)return;var ha=a.offsetHeight,hb=b.offsetHeight;if(!ha||!hb)return;var h=Math.max(ha,hb);a.style.minHeight=h+'px';b.style.minHeight=h+'px'}
+ function fix(){if(busy)return;busy=true;obs.disconnect();try{[].forEach.call(o.querySelectorAll(':scope>.orow'),function(r){var L=r.children[0],R=r.children[1];var l=vis(L),rr=vis(R);
+   r.classList.toggle('oz',!l&&!rr);r.classList.toggle('oR0',l&&!rr);r.classList.toggle('oL0',!l&&rr);eq(L,R,l&&rr)})}finally{busy=false;obs.observe(o,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style']})}}
+ function sched(){cancelAnimationFrame(t);t=requestAnimationFrame(fix)}
+ obs=new MutationObserver(sched);
+ if(window.ResizeObserver)new ResizeObserver(sched).observe(o);
+ document.addEventListener('change',sched,true);document.addEventListener('input',sched,true);document.addEventListener('click',sched,true);window.addEventListener('resize',sched);sched()
+})();
+</script>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 20:56</div></body>
 </html>
