@@ -794,7 +794,7 @@ function save(){if(!db){msg('Sin conexión a la base de datos: no se puede guard
 var T=totals();if(!$('cn').value.trim()){msg('Escribe el nombre del cliente.');return}
 var NPs=nestPlan(),now=Date.now(),d={client:{name:$('cn').value.trim(),phone:$('cp').value,email:$('ce').value,addr:$('ca').value},delivery:$('dd').value,pa:$('pa').value.trim(),mode:cur.mode||'cab',lf:cur.lf||{},project:$('pn').value.trim(),opts:Object.assign(collectOpts(),NPs?{ns34:NPs.n34,ns14:NPs.n14,nsd1:NPs.nd1,nsd2:NPs.nd2}:{},isD()?{_doors:cur.doors,nsd1:doorN()}:{}),status:$('st').value,fin:$('fin').value,hw:$('hw').value,margin:parseFloat($('mar').value)||0,tax:parseFloat($('tax').value)||0,items:cur.items,doors:cur.doors||[],snap:cur.snap||cl(P),cost:T.cost,subtotal:T.sub,taxAmt:T.tax,total:T.tot,num:cur.num||nextNum(),createdAt:cur.createdAt||now,updatedAt:now};
 var p=persist(d);
-return p.then(function(id){cur=Object.assign({id:id},d);$('qt').textContent='Cotización #'+d.num;$('del').hidden=ROLE==='customer';$('snapn').hidden=ROLE==='customer'||!d.snap;msg('Cotización guardada');loadQuotes();return id}).catch(function(e){msg(ROLE==='customer'&&e&&e.message?e.message:'No se pudo guardar. Revisa tu acceso.')})}
+return p.then(function(id){cur=Object.assign({id:id},d);$('qt').textContent='Cotización #'+d.num;$('del').hidden=ROLE==='customer';$('snapn').hidden=ROLE==='customer'||!d.snap;msg('Cotización guardada');var qd=cur;loadQuotes().then(function(){if(ROLE!=='customer'&&qd&&qd.id&&!qs.some(function(x){return x.id===qd.id})){qs.unshift(cl(qd));drawList();msg('Se guardó, pero el servidor no la devolvió al leer la lista (revisa permisos). Avísame y lo reviso.')}});return id}).catch(function(e){msg(ROLE==='customer'&&e&&e.message?e.message:'No se pudo guardar. Revisa tu acceso.')})}
 function qName(q){return q.client&&q.client.name||''}
 function drawList(){var f=$('q').value.toLowerCase();var a=qs.filter(function(q){return qName(q).toLowerCase().indexOf(f)>-1});
 $('ql').innerHTML=a.length?a.map(function(q){return '<button class="item" data-o="'+q.id+'"><span><b>'+esc(qName(q))+'</b><small>'+esc(q.project||'')+(q.project?' · ':'')+'#'+q.num+(q.mode==='doors'?' · Puertas':'')+' · '+ST[q.status]+' · '+new Date(q.updatedAt).toLocaleDateString('es-US')+'</small></span><span class="r pv">'+money(q.total)+'</span></button>'}).join(''):'<p class="hint">'+(db?'Todavía no hay cotizaciones. Toca Nueva para crear la primera.':'Cargando...')+'</p>'}
@@ -1204,8 +1204,9 @@ function toDoc(q,its,cs,cu,own){
   cost:num(cost.total_cost),subtotal:num(cost.subtotal),taxAmt:num(cost.tax),total:num(q.total_price!==null&&q.total_price!==undefined?q.total_price:cost.total),num:q.number,createdAt:Date.parse(q.created_at),updatedAt:Date.parse(q.updated_at||q.created_at)};
 }
 async function inChunks(table,col,ids){var out=[];for(var i=0;i<ids.length;i+=60){out=out.concat(must(await SB.from(table).select('*').in(col,ids.slice(i,i+60))))}return out}
+var LOADERR=null;
 async function loadQuotes(){
- try{
+ LOADERR=null;try{
   if(ROLE==='platform_admin'){await loadPlat();drawList();drawShops();return}
   if(ROLE==='customer'){
    var own=must(await SB.from('customers').select('*').limit(1))[0]||{};
@@ -1217,15 +1218,16 @@ async function loadQuotes(){
    var qq=SB.from('quotes').select('*');if(ISPA)qq=qq.eq('shop_id',SHOP);
    var rs=must(await qq.order('updated_at',{ascending:false}).range(0,2999));
    var ids=rs.map(function(r){return r.id});
-   var it2=await inChunks('quote_items','quote_id',ids),cs=await inChunks('quote_costs','quote_id',ids);
+   var it2=[],cs=[];try{it2=await inChunks('quote_items','quote_id',ids)}catch(e){LOADERR=e}try{cs=await inChunks('quote_costs','quote_id',ids)}catch(e){LOADERR=e}
    var cc=SB.from('customers').select('*');if(ISPA)cc=cc.eq('shop_id',SHOP);
-   var cu=must(await cc.range(0,4999));CUS=cu;
+   var cu=[];try{cu=must(await cc.range(0,4999))}catch(e){LOADERR=e}CUS=cu;
    INFO={};INFOOK=true;CNOTES={};try{var ci=SB.from('customer_info').select('*');if(ISPA)ci=ci.eq('shop_id',SHOP);must(await ci.range(0,4999)).forEach(function(r){INFO[r.customer_id]=r})}catch(e){INFOOK=false}
    qs=rs.map(function(q){return toDoc(q,it2,cs,cu)});
   }
-  if(ISPA)await loadPlat();
-  drawList();drawCust();if(ISPA)drawShops();
- }catch(e){msg('No se pudieron leer las cotizaciones.')}
+  drawList();drawCust();
+  if(ISPA){try{await loadPlat();drawShops()}catch(e){LOADERR=e}}
+  if(LOADERR){console.warn('loadQuotes',LOADERR);var le=$('ql');if(le&&qs.length)le.insertAdjacentHTML('afterbegin','<p class="hint">Algunos datos no se pudieron leer ('+esc(LOADERR.message||LOADERR)+'). Las cotizaciones se muestran con la información disponible.</p>')}
+ }catch(e){console.warn('loadQuotes',e);var le2=$('ql');if(le2)le2.innerHTML='<p class="hint"><b>No se pudieron leer las cotizaciones.</b><br>'+esc((e&&e.message)||e)+(e&&e.code?' ('+esc(e.code)+')':'')+'<br>Toca Cotizaciones otra vez para reintentar; si sigue, envíame este texto.</p>';msg('No se pudieron leer las cotizaciones.')}
 }
 function payload(d){
  var o=Object.assign({},d.opts,{_fin:d.fin,_hw:d.hw});
@@ -2365,5 +2367,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var m=document.createElement('meta');m.name='copyright';m.content='© '+Y+' CabQuote. All rights reserved.';document.head.appendChild(m);
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:38</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:43</div></body>
 </html>
