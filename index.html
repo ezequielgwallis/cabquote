@@ -2271,10 +2271,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function n0(v,d){var x=parseFloat(v);return x>=0?x:d}
  window.dcon=function(){var c=(typeof P!=='undefined'&&P&&P.dcon)||{};return{g:n0(c.g,0.375),c:n0(c.c,0.0625)}};
  window.doorFrame=function(){var e=$$('o_frame');return e&&e.value?(parseIn(e.value)||0):0};
+  /* Slim Shaker: stiles y rails son tan angostos que se cortan en una tira de 3" (3 1/4" si el marco es 1 1/2") y luego se parte en 2 */
+ window.slimBlank=function(S){return Math.abs(S-1.5)<1e-6?3.25:3};
  window.doorKind=function(st){return KIND[st]||''};
  /* piezas de una puerta terminada W × H. t:'34' sale de la placa de la puerta, t:'14' del 1/4 del mismo color */
  window.doorParts=function(st,W,H,horiz){var k=KIND[st],S=doorFrame();if(!k||!(S>0)||!(W-2*S>0.5)||!(H-2*S>0.5))return null;
-  var d=dcon(),o=[{n:'Stile',q:2,a:H,b:S,t:'34'},{n:'Rail',q:2,a:W-2*S,b:S,t:'34'}];
+  var d=dcon(),o;
+  if(k==='slim'){var B=slimBlank(S);o=[{n:'Tira de stiles',q:1,a:H,b:B,t:'34',note:'se corta en 2 stiles de '+fmtIn(H)+' × '+fmtIn(S)},{n:'Tira de rails',q:1,a:W-2*S,b:B,t:'34',note:'se corta en 2 rails de '+fmtIn(W-2*S)+' × '+fmtIn(S)}]}
+  else o=[{n:'Stile',q:2,a:H,b:S,t:'34'},{n:'Rail',q:2,a:W-2*S,b:S,t:'34'}];
   if(k==='5p'){var pw=W-2*S+2*d.g-d.c,ph=H-2*S+2*d.g-d.c;o.push(horiz?{n:'Panel',q:1,a:pw,b:ph,t:'14'}:{n:'Panel',q:1,a:ph,b:pw,t:'14'})}
   else o.push(horiz?{n:'Panel',q:1,a:W,b:H,t:'34'}:{n:'Panel',q:1,a:H,b:W,t:'34'});
   return o};
@@ -2284,8 +2288,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var L=cur.doors||[],NM=dNames(L),h='',rows=(DD&&DD.rows)||[];
   rows.forEach(function(r,i){if(!r.ok)return;var x=L[i],pr=dSl(x)?null:doorParts(st,r.w,r.h,x.v==='H');if(!pr)return;
    h+='<p style="margin:10px 0 2px"><b>'+NM[i]+'</b> · '+fmtIn(r.w)+'" × '+fmtIn(r.h)+'" · cant. '+r.q+'</p>';
-   pr.forEach(function(pp){h+='<div class="l"><span>'+(pp.q*r.q)+' × '+pp.n+' ('+(pp.t==='14'?'1/4':'3/4')+')</span><b>'+fmtIn(pp.a)+' × '+fmtIn(pp.b)+'</b></div>'})});
-  return h?'<details><summary>Ver despiece de puertas</summary>'+h+'<p class="hint">'+(k==='5p'?'Shaker 5P: stiles de alto completo, rails entre stiles y panel de 1/4" en ranura de '+fmtIn(dcon().g)+'" (holgura '+fmtIn(dcon().c)+'").':'Slim Shaker: panel de 3/4" del tamaño de la puerta; stiles y rails de 3/4" clavados en el vaciado del perímetro.')+' Estas piezas no se suman a los pies cuadrados.</p></details>':''};
+   pr.forEach(function(pp){h+='<div class="l"><span>'+(pp.q*r.q)+' × '+pp.n+' ('+(pp.t==='14'?'1/4':'3/4')+')'+(pp.note?' <small>· '+pp.note+'</small>':'')+'</span><b>'+fmtIn(pp.a)+' × '+fmtIn(pp.b)+'</b></div>'})});
+  return h?'<details><summary>Ver despiece de puertas</summary>'+h+'<p class="hint">'+(k==='5p'?'Shaker 5P: stiles de alto completo, rails entre stiles y panel de 1/4" en ranura de '+fmtIn(dcon().g)+'" (holgura '+fmtIn(dcon().c)+'").':'Slim Shaker: panel de 3/4" del tamaño de la puerta; stiles y rails de 3/4" clavados en el vaciado del perímetro. Por ser tan angostos, se cortan en una tira de 3" (3 1/4" si el marco es de 1 1/2") y luego se parten en 2 al ancho del marco.')+' Estas piezas no se suman a los pies cuadrados.</p></details>':''};
  /* ---- Mozaik: órdenes de puertas ---- */
  function X(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
  function N(x){return String(parseFloat((+x).toFixed(3)))}
@@ -2361,5 +2365,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var m=document.createElement('meta');m.name='copyright';m.content='© '+Y+' CabQuote. All rights reserved.';document.head.appendChild(m);
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:32</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:38</div></body>
 </html>
