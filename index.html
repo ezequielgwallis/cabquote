@@ -1385,8 +1385,12 @@ drawCust=function(){
  var ft=$('cflt');if(ft){ft.hidden=true;ft.innerHTML=''}
  var s=csearch(),sh=arr;
  if(s)sh=arr.filter(function(c){var q=custQuotes(c.n).map(function(x){return x.project||''}).join(' ');return (c.n+' '+c.p+' '+c.e+' '+c.a+' '+q).toLowerCase().indexOf(s)>-1});
- $('cl').innerHTML=sh.length?sh.map(function(c){var n=custQuotes(c.n).length,t=c.id&&INFO[c.id]&&INFO[c.id].ctype;return '<button class="item" data-c="'+esc(c.n)+'" type="button"><span><b>'+esc(c.n)+'</b><small>'+esc(c.p||c.e)+'</small></span><span class="r hint">'+(c.app?'Cuenta en la app':'')+(n?(c.app?' · ':'')+'#'+n:'')+'</span></button>'}).join(''):'<p class="hint">'+(s?'Ningún cliente coincide.':'Aquí aparecen tus clientes.')+'</p>';
+ $('cl').innerHTML=sh.length?sh.map(function(c){var n=custQuotes(c.n).length,t=c.id&&INFO[c.id]&&INFO[c.id].ctype;return '<button class="item" data-c="'+esc(c.n)+'" type="button"><span><b>'+esc(c.n)+'</b><small>'+esc(c.p||c.e)+'</small></span><span class="r hint">'+(c.app?'Cuenta en la app':'')+(n?(c.app?' · ':'')+'#'+n:'')+'</span></button>'}).join(''):'<p class="hint">'+(s?'Ningún cliente coincide.':(SINC().length?'':'Aquí aparecen tus clientes.'))+'</p>';
+ var sc=SINC();if(s)sc=sc.filter(function(q){return (qName(q)+' '+(q.project||'')+' '+(q.client.phone||'')+' #'+q.num).toLowerCase().indexOf(s)>-1});
+ if(sc.length)$('cl').insertAdjacentHTML('beforeend','<div class="sub"><span>Cotizaciones de clientes sin cuenta</span><span>'+sc.length+'</span></div>'+sc.map(function(q){return '<button class="item" data-o="'+esc(q.id)+'" type="button"><span><b>'+esc(qName(q)||'Sin nombre')+'</b><small>'+esc(q.project||'')+(q.project?' · ':'')+'#'+q.num+(q.mode==='doors'?' · Puertas':'')+' · '+esc(ST[q.status]||q.status)+' · '+new Date(q.updatedAt).toLocaleDateString(window.I18N&&I18N.get&&I18N.get()==='en'?'en-US':'es-US')+'</small></span><span class="r pv">'+money(q.total)+'</span></button>'}).join(''));
 };
+/* cotizaciones cuyo cliente no tiene cuenta en la app (las crea el taller): no cuelgan de ningún cliente de la lista */
+function SINC(){var ac={};(CUS||[]).forEach(function(c){if(c.profile_id)ac[c.id]=1});return qs.filter(function(q){return !(q.customerId&&ac[q.customerId])&&q.status!=='submitted'&&q.status!=='tentative'})}
 $('v-shop').addEventListener('input',function(e){if(e.target.id==='showp'){P.showp=e.target.checked;queueSave()}});
 function saveContact(){
  var em=($('shopem').value||'').trim(),ph=($('shopph').value||'').trim();
@@ -1513,7 +1517,7 @@ async function loadPlat(){
   SB.from('shops').select('*').order('created_at'),
   SB.from('profiles').select('*').range(0,4999),
   SB.from('customers').select('*').range(0,4999),
-  SB.from('quotes').select('id,shop_id,number,customer_id,status,project,total_price,updated_at,created_at').order('updated_at',{ascending:false}).range(0,2999)]);
+  Promise.resolve({data:[],error:null})]);
  PL={shops:must(a[0]),profs:must(a[1]),cust:must(a[2]),qs:must(a[3])};
 }
 function shopOf(id){return PL.shops.filter(function(s){return s.id===id})[0]||{name:'?'}}
@@ -1558,7 +1562,7 @@ function platListHtml(){
 function pcount(sid,role){return PL.profs.filter(function(p){return p.shop_id===sid&&(role?role.indexOf(p.role)>-1:true)}).length}
 function drawShops(){
  var act=PL.shops.filter(function(s){return s.active}).length,nc=PL.cust.filter(function(c){return c.profile_id}).length;
- var h='<div class="sec"><h2>Resumen</h2><p style="margin:0"><b>'+PL.shops.length+'</b> talleres ('+act+' activos, '+(PL.shops.length-act)+' bloqueados) · <b>'+nc+'</b> clientes · <b>'+PL.qs.length+'</b> cotizaciones</p></div>';
+ var h='<div class="sec"><h2>Resumen</h2><p style="margin:0"><b>'+PL.shops.length+'</b> talleres ('+act+' activos, '+(PL.shops.length-act)+' bloqueados) · <b>'+nc+'</b> clientes</p></div>';
  h+='<div class="sec"><h2>Agregar taller</h2><div style="display:flex;gap:8px"><input id="nsName" placeholder="Nombre del taller" aria-label="Nombre del taller"><button class="pri" data-act="newshop" type="button">Crear</button></div>';
  if(NEWSHOP){var lk=location.origin+location.pathname+'?owner='+NEWSHOP.admin_code;
   h+='<div class="sec" style="margin:12px 0 0"><p style="margin:0 0 4px"><b>'+esc(NEWSHOP.name)+'</b> creado. Entrega este código al dueño (se usa una sola vez):</p><div class="codebox">'+esc(NEWSHOP.admin_code)+'</div><p class="hint" style="margin:8px 0 4px">O envíale este enlace:</p><input readonly value="'+esc(lk)+'"><p class="hint" style="margin:6px 0 0">Él crea su cuenta y elige "Soy dueño".</p></div>'}
@@ -1566,7 +1570,7 @@ function drawShops(){
  h+=PL.shops.map(function(s){
   var id='ps_'+s.id,cs=PL.cust.filter(function(c){return c.shop_id===s.id&&c.profile_id}),team=PL.profs.filter(function(p){return p.shop_id===s.id&&(p.role==='shop_admin'||p.role==='shop_staff')});
   var nq=PL.qs.filter(function(q){return q.shop_id===s.id}).length,pb={};PL.profs.forEach(function(p){pb[p.id]=p});
-  var b='<p class="hint" style="margin:0 0 8px">'+cs.length+' clientes · '+team.length+' del taller · '+nq+' cotizaciones</p><div class="actions">'
+  var b='<p class="hint" style="margin:0 0 8px">'+cs.length+' clientes · '+team.length+' del taller</p><div class="actions">'
    +'<button data-act="shoptoggle" data-id="'+s.id+'" type="button">'+(s.active?'Bloquear taller':'Reactivar taller')+'</button>'
    +(SHOP===s.id?'<button class="pri" data-act="leave" type="button">Salir de este taller</button>':s.active?'<button class="pri" data-act="enter" data-id="'+s.id+'" type="button">Entrar a este taller</button>':'')
    +'<button data-act="shopdel" data-id="'+s.id+'" type="button">'+(ARM==='shopdel'+s.id?'Toca otra vez para borrar todo':'Eliminar taller')+'</button></div>';
@@ -1578,12 +1582,12 @@ function drawShops(){
    return '<div class="crow"><span><b>'+esc(p.full_name||'Sin nombre')+'</b> <small class="hint">'+(p.role==='shop_admin'?'dueño':'empleado')+(p.blocked?' · <span class="bad">bloqueado</span>':'')+'</small></span><span class="btns"><button data-act="ptoggle" data-id="'+p.id+'" type="button">'+(p.blocked?'Desbloquear':'Bloquear')+'</button><button data-act="memdel" data-id="'+p.id+'" type="button">'+(ARM==='memdel'+p.id?'¿Seguro?':'Quitar')+'</button></span></div>'}).join(''):'<p class="hint">Todavía nadie. Falta que el dueño use su código.</p>');
   b+='<div class="sub"><span>Clientes ('+cs.length+')</span></div>'+(cs.length?cs.map(function(c){
    var pr=c.profile_id?pb[c.profile_id]:null,cq=PL.qs.filter(function(q){return q.customer_id===c.id}).length;
-   return '<div class="crow"><span><b>'+esc(c.name)+'</b> <small class="hint">'+esc(c.phone||c.email||'')+' · '+cq+' cot.'+(pr?' · con cuenta':'')+(pr&&pr.blocked?' · <span class="bad">bloqueado</span>':'')+'</small></span><span class="btns">'
+   return '<div class="crow"><span><b>'+esc(c.name)+'</b> <small class="hint">'+esc(c.phone||c.email||'')+(pr?' · con cuenta':'')+(pr&&pr.blocked?' · <span class="bad">bloqueado</span>':'')+'</small></span><span class="btns">'
     +(pr?'<button data-act="ptoggle" data-id="'+pr.id+'" type="button">'+(pr.blocked?'Desbloquear':'Bloquear')+'</button>':'')
     +'<button data-act="custdel" data-id="'+c.id+'" type="button">'+(ARM==='custdel'+c.id?'¿Seguro?':'Quitar')+'</button></span></div>'}).join(''):'<p class="hint">Todavía no hay clientes registrados.</p>');
   return '<details class="acc" data-id="'+id+'"'+(PO[id]?' open':'')+'><summary>'+esc(s.name)+(s.active?'':' <span class="bad">· BLOQUEADO</span>')+' · '+cs.length+' clientes</summary><div>'+b+'</div></details>';
  }).join('');
- h+='<details class="acc" data-id="pq_all"'+(PO.pq_all?' open':'')+'><summary>Cotizaciones por taller y cliente</summary><div>'+platListHtml()+'</div></details>';
+ 
  $('pl').innerHTML=h;
 }
 async function paDo(fn,ok){
@@ -1640,9 +1644,9 @@ async function start(info){
   document.body.classList.remove('cust');
   $('whoT').textContent='Administrador de la plataforma'+(info.name?' · '+info.name:'');
   showOnly('app');
-  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){var v=b.dataset.v;b.hidden=!(v==='list'||v==='plat'||v==='gen')});
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){var v=b.dataset.v;b.hidden=!(v==='plat'||v==='gen')});
   $('codes').hidden=true;$('q').placeholder='Buscar por taller, cliente o proyecto';
-  db=true;await loadQuotes();show('list');return;
+  db=true;await loadQuotes();show('plat');return;
  }
  document.body.classList.toggle('cust',cust);
  $('whoT').textContent=(info.shop_name||'')+' · '+(info.name||'')+(cust?' (cliente)':ISPA?' (administrador de plataforma)':ROLE==='shop_admin'?' (administrador)':' (empleado)');
@@ -2367,5 +2371,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var m=document.createElement('meta');m.name='copyright';m.content='© '+Y+' CabQuote. All rights reserved.';document.head.appendChild(m);
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:48</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 22:00</div></body>
 </html>
