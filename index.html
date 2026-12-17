@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- © 2026 CabQuote. Todos los derechos reservados. All rights reserved. Prohibida su copia, modificación o distribución sin autorización escrita. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22CabQuote%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%231d3557%22/%3E%3Cpath%20d%3D%22M40.9%2022.1A14%2014%200%201%200%2040.9%2041.9%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3Crect%20x%3D%2245%22%20y%3D%2225%22%20width%3D%225.5%22%20height%3D%2214%22%20rx%3D%222.75%22%20fill%3D%22%23d2ae70%22/%3E%3C/svg%3E">
@@ -308,6 +309,16 @@ details>summary::-webkit-details-marker{display:none}
 details>summary::before{content:"";flex:none;width:0;height:0;margin-top:7px;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){details>summary::before{transition:none}}
+
+/* ---- Aviso legal ---- */
+.legal{margin:18px 0 8px;text-align:center;font-size:12px;color:var(--mut,#6b7280);line-height:1.5}
+.legal button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0;width:auto;display:inline}
+#tos{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#tos[hidden]{display:none}
+#tos .tb{background:var(--card,#fff);color:inherit;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){#tos{align-items:center}#tos .tb{border-radius:16px}}
+#tos h2{margin:0 0 4px;font-size:18px}#tos h3{margin:14px 0 2px;font-size:14px}#tos p{margin:0;font-size:13.5px;line-height:1.5}
+#tos .tx{display:flex;justify-content:flex-end;margin-top:16px}
 </style>
 </head>
 <body>
@@ -2315,5 +2326,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   else if(t.dataset&&t.dataset.mzp!==undefined){P.mz=P.mz||{};P.mz.dmap=P.mz.dmap||{};P.mz.dmap[t.dataset.mzp]=t.value;if(typeof queueSave==='function')queueSave()}});
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:25</div></body>
+<script>
+(function(){
+ var Y=new Date().getFullYear();
+ var T={es:{t:'Términos de uso',h:'CabQuote · Última actualización: diciembre 2026',s:[
+  ['1. Propiedad y derechos de autor','CabQuote (la aplicación, su diseño, código, textos, fórmulas, logotipo y marca) es propiedad de sus creadores y está protegida por las leyes de derechos de autor. Todos los derechos reservados. No se permite copiar, modificar, distribuir, revender, descompilar, hacer ingeniería inversa ni crear obras derivadas sin autorización escrita.'],
+  ['2. Licencia de uso','Al tener una cuenta recibes una licencia limitada, no exclusiva e intransferible para usar CabQuote y cotizar tus proyectos. Esta licencia no te da propiedad sobre el software.'],
+  ['3. Tus datos','Los datos de cada taller (clientes, precios, cotizaciones y archivos) pertenecen a ese taller. CabQuote no los vende ni los comparte con otros talleres.'],
+  ['4. Las cotizaciones son estimados','CabQuote calcula estimados a partir de los precios y reglas que configura cada taller. Antes de fabricar o cobrar, el taller debe verificar medidas, materiales, precios e impuestos. La aplicación se ofrece «tal cual», sin garantía, y CabQuote no se responsabiliza por pérdidas causadas por errores de cálculo, de datos o por interrupciones del servicio.'],
+  ['5. Cuentas y códigos de acceso','Eres responsable de tu contraseña y de los códigos de invitación. No los compartas con personas ajenas al taller. Podemos suspender cuentas que hagan un uso indebido.'],
+  ['6. Uso aceptable','No intentes acceder a datos de otros talleres, extraer información de forma automática, ni alterar el funcionamiento de la aplicación.'],
+  ['7. Cambios','Podemos actualizar estos términos. Si sigues usando la aplicación, aceptas la versión vigente.']],c:'Cerrar'},
+ en:{t:'Terms of use',h:'CabQuote · Last updated: December 2026',s:[
+  ['1. Ownership and copyright','CabQuote (the application, its design, code, text, formulas, logo and brand) is owned by its creators and protected by copyright law. All rights reserved. You may not copy, modify, distribute, resell, decompile, reverse engineer or create derivative works without written permission.'],
+  ['2. License to use','With an account you receive a limited, non-exclusive, non-transferable license to use CabQuote to quote your projects. This license does not give you ownership of the software.'],
+  ['3. Your data','Each shop\'s data (customers, prices, quotes and files) belongs to that shop. CabQuote does not sell it or share it with other shops.'],
+  ['4. Quotes are estimates','CabQuote calculates estimates from the prices and rules each shop sets. Before building or billing, the shop must verify measurements, materials, prices and taxes. The application is provided "as is", without warranty, and CabQuote is not liable for losses caused by calculation errors, data errors or service interruptions.'],
+  ['5. Accounts and access codes','You are responsible for your password and invitation codes. Do not share them with people outside the shop. We may suspend accounts that are misused.'],
+  ['6. Acceptable use','Do not try to access other shops\' data, extract information automatically, or interfere with how the application works.'],
+  ['7. Changes','We may update these terms. If you keep using the application you accept the current version.']],c:'Close'}};
+ function en(){return window.I18N&&I18N.get&&I18N.get()==='en'}
+ function L(){return en()?'en':'es'}
+ function box(){var b=document.getElementById('tos');if(b)return b;b=document.createElement('div');b.id='tos';b.hidden=true;b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');
+  b.addEventListener('click',function(e){if(e.target===b||(e.target.dataset&&e.target.dataset.x))b.hidden=true});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')b.hidden=true});document.body.appendChild(b);return b}
+ function open(){var b=box(),t=T[L()];b.innerHTML='<div class="tb"><h2>'+t.t+'</h2><p style="color:#6b7280;font-size:12px">'+t.h+'</p>'+t.s.map(function(x){return '<h3>'+x[0]+'</h3><p>'+x[1]+'</p>'}).join('')+'<div class="tx"><button type="button" data-x="1">'+t.c+'</button></div></div>';b.hidden=false}
+ window.cqTerms=open;
+ function line(){var e=en();return '© '+Y+' CabQuote. '+(e?'All rights reserved.':'Todos los derechos reservados.')+' <button type="button" data-tos="1">'+(e?'Terms of use':'Términos de uso')+'</button>'}
+ function put(id,extra){var el=document.getElementById(id);if(!el)return;var d=el.querySelector(':scope > .legal');if(!d){d=document.createElement('div');d.className='legal';el.appendChild(d)}
+  var h=(extra?'<div>'+extra()+'</div>':'')+line();if(d.__h!==h){d.__h=h;d.innerHTML=h}}
+ function all(){put('auth',function(){return en()?'By creating an account you accept the Terms of use.':'Al crear una cuenta aceptas los Términos de uso.'});put('onb');put('app')}
+ document.addEventListener('click',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.tos){e.preventDefault();open()}},true);
+ all();setInterval(all,1500);
+ var m=document.createElement('meta');m.name='copyright';m.content='© '+Y+' CabQuote. All rights reserved.';document.head.appendChild(m);
+})();
+</script>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 16-Dec 21:32</div></body>
 </html>
