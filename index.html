@@ -574,11 +574,16 @@ function on(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capaci
 function b64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||'');ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})}
 async function share(f,title,text){
  var PL=Capacitor.Plugins||{};if(!PL.Filesystem||!PL.Share)throw new Error('Faltan los plugins de archivos y compartir');
- await PL.Filesystem.writeFile({path:f.name,data:await b64(f),directory:'CACHE'});
- var u=await PL.Filesystem.getUri({path:f.name,directory:'CACHE'});
- try{await PL.Share.share({title:title||f.name,text:text||'',url:u.uri,dialogTitle:'Enviar PDF'})}
+ var L=Array.isArray(f)?f:[f],U=[];
+ for(var i=0;i<L.length;i++){await PL.Filesystem.writeFile({path:L[i].name,data:await b64(L[i]),directory:'CACHE'});U.push((await PL.Filesystem.getUri({path:L[i].name,directory:'CACHE'})).uri)}
+ var o={title:title||L[0].name,text:text||'',dialogTitle:'Enviar archivo'};if(U.length>1)o.files=U;else o.url=U[0];
+ try{await PL.Share.share(o)}
  catch(e){if(/cancel/i.test(String(e&&(e.message||e))||''))throw Object.assign(new Error('cancel'),{name:'AbortError'});throw e}}
 window.cqNat={on:on,share:share};
+/* Guarda un archivo: en el navegador lo descarga; en el APK lo deja en cola para enviarlo con el menú de compartir */
+window.cqSaveFile=function(b,name,type){
+ if(on()){(window.__q=window.__q||[]).push(new File([b],name,{type:type||'application/octet-stream'}));return}
+ var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)};
 /* En el APK, window.print() no hace nada: se abre el diálogo de impresión de Android (ahí eliges "Guardar como PDF") */
 var _print=window.print;
 window.print=function(){
@@ -2277,9 +2282,9 @@ function fname(){var nm=String(($$('cn').value||$$('pn').value||'')).normalize('
 window.mozExport=function(){if(isD()){msg('Mozaik no aplica a cotizaciones de puertas.');return}
  if(!cur)return;var r=mozBuild();if(r.err){msg(r.err);return}
  if(!r.n){msg('No hay gabinetes con ancho para exportar.');return}
- var b=new Blob([r.xml],{type:'application/xml'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);
+ cqSaveFile(new Blob([r.xml],{type:'application/xml'}),fname(),'application/xml');
  var w=[];if(r.bad.length)w.push('Sin nombre de Mozaik para: '+r.bad.join(', ')+' (Mi taller → Exportar a Mozaik).');if(r.skip.length)w.push('Sin ancho, no se exportó: '+r.skip.join(', ')+'.');
- msg('Se descargó el archivo para Mozaik ('+r.n+' líneas). '+w.join(' '))};
+ msg((window.cqNat&&cqNat.on()?'Elige dónde enviar el archivo para Mozaik (envíatelo por correo, WhatsApp o Drive para abrirlo en tu computadora) (':'Se descargó el archivo para Mozaik (')+r.n+' líneas). '+w.join(' '))};
 /* pantalla Mi taller */
 window.drawMz=function(){var h=$$('mzmap');if(!h)return;var c=cfg(),p=aP();
  $$('mzlib').value=c.lib;
@@ -2409,11 +2414,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(door){var r=mozBuildDoors();
    var nm=String(($$('cn').value||$$('pn').value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40),
     fn='Cotizacion'+(cur.num?'-'+cur.num:'')+(nm?'-'+nm:'')+'.mzkord',
-    b=new Blob([r.xml],{type:'application/xml'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);
+    b=new Blob([r.xml],{type:'application/xml'});cqSaveFile(b,fn,'application/xml');
    var w=[];if(r.bad.length)w.push('Sin nombre de Mozaik para: '+r.bad.join(', ')+' (Mi taller → Exportar a Mozaik → Puertas).');if(r.skip.length)w.push('Sin ancho o alto, no se exportó: '+r.skip.join(', ')+'.');
-   msg('Se descargó el archivo para Mozaik ('+r.n+' líneas de puertas) y el PDF. '+w.join(' '))}
+   msg((window.cqNat&&cqNat.on()?'Elige dónde enviar el archivo para Mozaik (envíatelo por correo, WhatsApp o Drive para abrirlo en tu computadora) (':'Se descargó el archivo para Mozaik (')+r.n+' líneas de puertas) y el PDF. '+w.join(' '))}
   else _me&&_me();
-  try{if(window.cqPdfFile&&window.cqDownload){var f=await cqPdfFile();setTimeout(function(){cqDownload(f)},900)}}catch(e){}};
+  var nat=window.cqNat&&cqNat.on();
+  try{if(window.cqPdfFile&&window.cqDownload){var f=await cqPdfFile();
+   if(nat){var q=(window.__q||[]).concat([f]);window.__q=[];cqNat.share(q,'Pedido para Mozaik','').catch(function(){})}
+   else setTimeout(function(){cqDownload(f)},900)}}
+  catch(e){if(nat&&(window.__q||[]).length){var q2=window.__q;window.__q=[];cqNat.share(q2,'Pedido para Mozaik','').catch(function(){})}}};
  /* pantallas */
  function fillMz(){var h=$$('mzdmap');if(!h||typeof P==='undefined')return;var m=P.mz||{},dm=m.dmap||{},ks=Object.keys(P.dsq||D.dsq||{}).concat(['Frente de gaveta','Panel','Filler','Toekick']);
   $$('mzdlib').value=m.dlib||'';
@@ -2948,5 +2957,5 @@ var _ld=load;load=function(q){if(!q.flat)q.flat=[];_ld(q);window.drawFlat()};
 window.flatFromPlan=function(rows,pid){cur.flat=(cur.flat||[]).filter(function(f){return f.fp!==pid}).concat(rows);window.drawFlat()};
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 14:47</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 15:24</div></body>
 </html>
