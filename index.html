@@ -343,6 +343,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .fpdock .fpcsel{flex:1 1 auto;min-width:0;min-height:40px}.fpdock .fpcw{flex:0 0 76px;min-height:40px}#fpo .skt2{flex-wrap:nowrap;overflow-x:auto;justify-content:center}#fpo .skt2 .sbtn{flex:0 0 auto}
 .fpsel[hidden],.fpcab[hidden]{display:none}.fpcab{justify-content:center;border-top:1px solid var(--line);border-bottom:0}.fpcab select{max-width:230px;min-height:40px}.fpcab input{max-width:90px;min-height:40px}body.sk-open{overflow:hidden}
 #flatl .frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;position:relative}#flatl .frow label{display:block;font-size:12px}#flatl .frow .fx{position:absolute;top:6px;right:6px}#flatl .frow .fpp{grid-column:1/-1;font-size:13px}
+#paywall{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#paywall .pwc{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;padding:26px;box-shadow:var(--sh)}#paywall h2{margin:0 0 8px}#paywall .pwp{font-size:30px;font-weight:700;margin:12px 0 4px}#paywall ul{margin:8px 0 16px;padding-left:20px;color:var(--mut);font-size:14px}#paywall .pwb{display:flex;flex-direction:column;gap:8px}#billbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}#billbar.warn{border-color:var(--warn)}#billbar button{padding:6px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -532,6 +533,54 @@ details[open]>summary::before{transform:rotate(90deg)}
 </div>
 </div>
 
+<script>/* ---------- Suscripción: pantalla de pago, aviso de prueba y portal ---------- */
+(function(){
+function $$(id){return document.getElementById(id)}
+async function call(fn){var ses=await SB.auth.getSession(),tk=ses&&ses.data&&ses.data.session?ses.data.session.access_token:'';
+ var r=await fetch(CFG.url+'/functions/v1/'+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk,apikey:CFG.key},body:'{}'});
+ var j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.url)throw new Error(j.error||'No se pudo abrir el pago');return j.url}
+async function go(fn,btn){var t=btn.textContent;btn.disabled=true;btn.textContent='Abriendo…';try{location.href=await call(fn)}catch(e){btn.disabled=false;btn.textContent=t;window.alert(e.message)}}
+window.billingLock=async function(info){
+ if(info.lock_reason!=='billing')return false;
+ if(info.role!=='shop_admin'){try{await SB.auth.signOut()}catch(e){}showOnly('auth');authMsg('La suscripción de este taller está vencida. Avisa al dueño del taller.');return true}
+ var b=info.billing||{},trial=b.status==='trial',paid=/[?&]pago=ok/.test(location.search);
+ var o=document.createElement('div');o.id='paywall';
+ o.innerHTML='<div class="pwc"><h2>'+(paid?'Verificando tu pago…':trial?'Terminó tu prueba gratis':'Tu suscripción venció')+'</h2>'
+  +'<p class="hint">'+(paid?'En unos segundos se activa tu cuenta. No cierres esta pantalla.':'Tu cuenta está en pausa. Tus cotizaciones y precios siguen guardados; se abren de nuevo apenas actives la suscripción.')+'</p>'
+  +'<div class="pwp">$50 <small style="font-size:14px;font-weight:400">USD / mes</small></div>'
+  +'<ul><li>1 dueño + 2 empleados</li><li>Hasta 20 clientes con cuenta</li><li>Cotizaciones, Floor Plan, PDF y exportación a Mozaik</li></ul>'
+  +'<div class="pwb"><button class="pri" id="pwpay" type="button">Suscribirme</button>'+(b.has_customer?'<button id="pwport" type="button">Administrar suscripción</button>':'')+'<button id="pwref" type="button">Ya pagué, actualizar</button><button id="pwout" type="button">Cerrar sesión</button></div></div>';
+ document.body.appendChild(o);
+ $$('pwpay').onclick=function(){go('create-checkout',this)};
+ if($$('pwport'))$$('pwport').onclick=function(){go('billing-portal',this)};
+ $$('pwref').onclick=function(){location.href=location.pathname};$$('pwout').onclick=function(){signOut()};
+ if(paid){var n=0,iv=setInterval(async function(){n++;try{var r=await SB.rpc('my_role');if(r.data&&!r.data.blocked){clearInterval(iv);location.href=location.pathname}}catch(e){}if(n>20){clearInterval(iv);var h=o.querySelector('h2');if(h)h.textContent='El pago está tardando';}},4000)}
+ showOnly('auth');$$('auth').hidden=true;return true};
+window.billingBar=function(info){
+ var b=info&&info.billing;if(!b||info.role!=='shop_admin')return;var app=$$('app');if(!app||$$('billbar'))return;
+ var bar=document.createElement('div');bar.id='billbar';var fd=function(x){return x?new Date(x).toLocaleDateString():''},txt='',btn='',warn=false;
+ if(b.status==='trial'){var h=b.trial_ends_at?Math.max(0,Math.ceil((new Date(b.trial_ends_at)-Date.now())/36e5)):72;txt='Prueba gratis: te quedan <b>'+(h>=48?Math.ceil(h/24)+' días':h+' horas')+'</b>.';btn='<button class="pri" data-go="create-checkout">Suscribirme · $50/mes</button>';warn=h<=24}
+ else if(b.status==='active'){txt='Suscripción activa'+(b.period_end?' · renueva el '+fd(b.period_end):'')+'.';btn='<button data-go="billing-portal">Administrar</button>'}
+ else if(b.status==='past_due'){txt='No se pudo cobrar tu última mensualidad. Actualiza tu tarjeta para no perder el acceso.';btn='<button class="pri" data-go="billing-portal">Actualizar tarjeta</button>';warn=true}
+ else if(b.status==='canceled'){txt='Suscripción cancelada'+(b.period_end?': tienes acceso hasta el '+fd(b.period_end):'')+'.';btn='<button class="pri" data-go="create-checkout">Reactivar · $50/mes</button>';warn=true}
+ if(!txt)return;bar.className=warn?'warn':'';bar.innerHTML='<span>'+txt+'</span>'+btn;
+ bar.onclick=function(e){var x=e.target.closest('[data-go]');if(x)go(x.dataset.go,x)};
+ app.insertBefore(bar,app.firstChild)};
+})();
+</script>
+<script>/* ---------- App Android (Capacitor): compartir archivos con el menú nativo ---------- */
+(function(){
+function on(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
+function b64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||'');ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})}
+async function share(f,title,text){
+ var PL=Capacitor.Plugins||{};if(!PL.Filesystem||!PL.Share)throw new Error('Faltan los plugins de archivos y compartir');
+ await PL.Filesystem.writeFile({path:f.name,data:await b64(f),directory:'CACHE'});
+ var u=await PL.Filesystem.getUri({path:f.name,directory:'CACHE'});
+ try{await PL.Share.share({title:title||f.name,text:text||'',url:u.uri,dialogTitle:'Enviar PDF'})}
+ catch(e){if(/cancel/i.test(String(e&&(e.message||e))||''))throw Object.assign(new Error('cancel'),{name:'AbortError'});throw e}}
+window.cqNat={on:on,share:share};
+})();
+</script>
 <script>
 var D={cabs:[{id:'b1p',name:'Base 1 Puerta',g:'Base',cpi:9,doors:1,dr:0,fr:0},{id:'b1p1g',name:'Base 1 Puerta 1 Gaveta',g:'Base',cpi:10.5,doors:1,dr:1,fr:0},{id:'b2p',name:'Base 2 Puertas',g:'Base',cpi:9,doors:2,dr:0,fr:0},{id:'b2p1g',name:'Base 2 Puertas 1 Gaveta',g:'Base',cpi:10.5,doors:2,dr:1,fr:0},{id:'b1pp',name:'Base 1D Pullout',g:'Base',cpi:9,doors:0,dr:0,fr:1,hwo:1},{id:'b2g',name:'Base 2 Gavetas',g:'Base',cpi:12,doors:0,dr:2,fr:0},{id:'b3g',name:'Base 3 Gavetas',g:'Base',cpi:12.5,doors:0,dr:3,fr:0},{id:'b4g',name:'Base 4 Gavetas',g:'Base',cpi:13.5,doors:0,dr:4,fr:0},{id:'sink',name:'Sink Base',g:'Base',cpi:8.5,doors:2,dr:0,fr:0},{id:'cook',name:'Cooktop Base',g:'Base',cpi:11,doors:0,dr:2,fr:1},{id:'bbr',name:'Base Blindcorner Right',g:'Base',cpi:11,doors:1,dr:0,fr:0},{id:'bbl',name:'Base Blindcorner Left',g:'Base',cpi:11,doors:1,dr:0,fr:0},{id:'bls',name:'Base Lazy Susan',g:'Base',cpi:12,doors:2,dr:0,fr:0},{id:'w1p',name:'Wall 1 Puerta',g:'Wall',cpi:6.5,doors:1,dr:0,fr:0},{id:'w2p',name:'Wall 2 Puertas',g:'Wall',cpi:6.5,doors:2,dr:0,fr:0},{id:'wopen',name:'Wall Open',g:'Wall',cpi:5,doors:0,dr:0,fr:0},{id:'wbr',name:'Wall Blindcorner Right',g:'Wall',cpi:8,doors:1,dr:0,fr:0},{id:'wbl',name:'Wall Blindcorner Left',g:'Wall',cpi:8,doors:1,dr:0,fr:0},{id:'t1p',name:'Tall 1 Puerta',g:'Tall',cpi:14,doors:1,dr:0,fr:0},{id:'t2p',name:'Tall 2 Puertas',g:'Tall',cpi:14,doors:2,dr:0,fr:0},{id:'tos',name:'Tall Wall Oven Simple',g:'Tall',cpi:15,doors:2,dr:1,fr:0},{id:'tod',name:'Tall Wall Oven Doble',g:'Tall',cpi:16,doors:2,dr:1,fr:0},{id:'tbr',name:'Tall Blind Corner Right',g:'Tall',cpi:15,doors:2,dr:0,fr:0},{id:'tbl',name:'Tall Blind Corner Left',g:'Tall',cpi:15,doors:2,dr:0,fr:0},{id:'v1p',name:'Vanity Base 1 Puerta',g:'Vanity',cpi:9,doors:1,dr:0,fr:0},{id:'v2p',name:'Vanity Base 2 Puertas',g:'Vanity',cpi:9,doors:2,dr:0,fr:0},{id:'v2p1f',name:'Vanity Base 2 Puertas 1 Frente',g:'Vanity',cpi:9.5,doors:2,dr:0,fr:1},{id:'vf1f1g',name:'Vanity Flotante 1 Frente 1 Gaveta',g:'Vanity',cpi:12,doors:0,dr:1,fr:1},{id:'vf2g',name:'Vanity Flotante 2 Gavetas',g:'Vanity',cpi:12,doors:0,dr:2,fr:0}],
 fins:[{id:'ply',name:'3/4 Plywood',m:1.2,w:48,h:96,pr:0},{id:'mel',name:'3/4 Melamine',m:1,w:49,h:97,pr:0},{id:'syn',name:'3/4 Custom',m:1.3,w:48.5,h:108,pr:0}],
@@ -855,7 +904,7 @@ $('upd').onclick=function(){cur.snap=null;$('snapn').hidden=true;var f=$('fin').
 $('save').onclick=save;
 $('dup').onclick=function(){var c=cl(cur);delete c.id;delete c.num;delete c.createdAt;c.status='draft';c.snap=null;c.client={name:$('cn').value,phone:$('cp').value,email:$('ce').value,addr:$('ca').value};c.delivery='';c.opts=collectOpts();c.project=$('pn').value;c.fin=$('fin').value;c.hw=$('hw').value;c.margin=$('mar').value;c.tax=$('tax').value;load(c);msg('Copia lista. Guárdala para crearla.')};
 $('cv').onclick=function(){var c=document.body.classList.toggle('cli');this.textContent=c?'Vista interna':'Vista cliente'};
-try{$('incn').checked=localStorage.getItem('cq_incn')!=='0'}catch(e){}$('incn').onchange=function(){try{localStorage.setItem('cq_incn',this.checked?'1':'0')}catch(e){}};$('prn').onclick=function(){if(window.buildPrint)buildPrint();if(window.cqAutoSave)cqAutoSave();window.print()};
+try{$('incn').checked=localStorage.getItem('cq_incn')!=='0'}catch(e){}$('incn').onchange=function(){try{localStorage.setItem('cq_incn',this.checked?'1':'0')}catch(e){}};$('prn').onclick=function(){if(window.cqNat&&cqNat.on()&&window.sharePdf){window.sharePdf();return}if(window.buildPrint)buildPrint();if(window.cqAutoSave)cqAutoSave();window.print()};
 $('del').onclick=function(){if(!delArmed){delArmed=true;this.textContent='¿Seguro? Toca otra vez';return}
 delQuote(cur.id).then(function(){msg('Cotización eliminada');loadQuotes();show('list')}).catch(function(){msg('No se pudo eliminar.')})};
 $('q').oninput=drawList;
@@ -1131,8 +1180,8 @@ async function afterLogin(){
  var r=await SB.rpc('my_role');
  if(r.error){showOnly('auth');authMsg('No se pudo leer tu perfil: '+r.error.message);return}
  if(!r.data){showOnly('onb');setOnb(OWNERHINT?'n':STAFFHINT?'s':'c');onbMsg('');return}
- if(r.data.blocked){try{await SB.auth.signOut()}catch(e){}showOnly('auth');authMsg('Tu acceso está suspendido. Comunícate con tu proveedor del servicio.');return}
- await start(r.data);
+ if(r.data.blocked){if(window.billingLock&&await window.billingLock(r.data))return;try{await SB.auth.signOut()}catch(e){}showOnly('auth');authMsg('Tu acceso está suspendido. Comunícate con tu proveedor del servicio.');return}
+ await start(r.data);if(window.billingBar)window.billingBar(r.data);
 }
 
 /* ---------- Catálogo: tablas -> estructura P de la app ---------- */
@@ -2117,8 +2166,8 @@ async function autoSave(){try{if(!isC()&&db&&cur&&($$('cn').value||'').trim())aw
 function afterSend(){var st=$$('st');if(st&&st.value==='draft'){st.value='sent';st.dispatchEvent(new Event('change',{bubbles:true}));msg('Marcada como Enviada. Guarda la cotización para conservarlo.')}}
 function pdfName(){var d=collect();return 'Cotizacion'+(d.num?'-'+d.num:'')+'-'+String(d.nm||d.project||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)+'.pdf'}
 async function pdfFile(){var d=collect(),b=await makePdf(d);return new File([b],pdfName(),{type:'application/pdf'})}
-function canShareFile(){try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
-function download(f){var u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}
+function canShareFile(){if(window.cqNat&&cqNat.on())return true;try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
+function download(f){if(window.cqNat&&cqNat.on()){cqNat.share(f,f.name).catch(function(){});return}var u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}
 /* Reenvíos sin límite: si el cliente ya envió la cotización al taller, ya no se guarda ni se vuelve a enviar; solo se abre otra vez el correo, WhatsApp o compartir. */
 function custLocked(){return !!(cur&&cur.id&&(cur._sub||(cur.status&&cur.status!=='tentative'&&cur.status!=='draft')))}
 window.sharePdf=async function(){
@@ -2132,7 +2181,7 @@ window.sharePdf=async function(){
  if(isC()){m.text+='\n\n'+(en()?'Send to: ':'Enviar a: ')+[sc.email,sc.phone].filter(Boolean).join(' · ')}
  await autoSave();
  var f;try{f=await pdfFile()}catch(e){msg('No se pudo crear el PDF.');return}
- try{await navigator.share({files:[f],title:m.subject,text:m.text});if(isC()){if(typeof show==='function')show('list');if(window.sentBanner)sentBanner(cur.num,cur.project,'')}else afterSend()}
+ try{if(window.cqNat&&cqNat.on())await cqNat.share(f,m.subject,m.text);else await navigator.share({files:[f],title:m.subject,text:m.text});if(isC()){if(typeof show==='function')show('list');if(window.sentBanner)sentBanner(cur.num,cur.project,'')}else afterSend()}
  catch(e){if(e&&e.name==='AbortError')return;download(f);msg('No se pudo abrir el menú de compartir: se descargó el PDF.')}};
 function showSnp(){var b=$$('snp');if(b)b.hidden=!canShareFile()}
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#snp'))sharePdf()});
@@ -2892,5 +2941,5 @@ var _ld=load;load=function(q){if(!q.flat)q.flat=[];_ld(q);window.drawFlat()};
 window.flatFromPlan=function(rows,pid){cur.flat=(cur.flat||[]).filter(function(f){return f.fp!==pid}).concat(rows);window.drawFlat()};
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 12:27</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 14:35</div></body>
 </html>
