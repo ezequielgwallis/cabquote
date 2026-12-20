@@ -461,7 +461,7 @@ details[open]>summary::before{transform:rotate(90deg)}
     <p class="hint pnote" hidden>El taller revisará tu solicitud y te enviará el precio.</p>
     <div class="l big pv"><span>Total</span><span id="rtot"></span></div>
     <div class="l pv"><span>Depósito (<span id="dp"></span>%)</span><b id="rd"></b></div>
-    <div class="actions"><button class="pri" id="save">Guardar cotización</button><button class="pri" id="send" hidden>Enviar al taller</button><button id="dup" hidden style="display:none!important">Duplicar</button><button id="cv">Vista cliente</button><button id="prn">Imprimir o PDF</button><button id="sendm" type="button" class="pri" aria-expanded="false">Enviar ▾</button><button id="exm" type="button">Exportar a Mozaik</button><button id="del" hidden style="display:none!important">Eliminar</button><div id="sendp" hidden><button id="snp" type="button" hidden>Compartir el PDF (otras apps)</button><button id="sne" type="button">Por Email</button><button id="snw" type="button">Por WhatsApp</button></div></div><label class="hint" id="incw" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="incn" checked> Incluir el acomodo en placas (corte CNC) en el PDF</label>
+    <div class="actions"><button class="pri" id="save">Guardar cotización</button><button class="pri" id="send" hidden>Enviar al taller</button><button id="dup" hidden style="display:none!important">Duplicar</button><button id="cv">Vista cliente</button><button id="prn">Imprimir o PDF</button><button id="sendm" type="button" class="pri" aria-expanded="false">Enviar ▾</button><button id="exm" type="button">Exportar a Mozaik</button><button id="del" hidden style="display:none!important">Eliminar</button><div id="sendp" hidden><button id="snp" type="button" hidden>Compartir el PDF (otras apps)</button><button id="sne" type="button">Por Email</button><button id="snw" type="button">Por WhatsApp</button></div></div><label class="hint" id="incw" style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:8px;width:100%;flex-basis:100%"><input type="checkbox" id="incn" checked style="width:auto;min-width:0;flex:none;margin:0"> Incluir el acomodo en placas (corte CNC) en el PDF</label>
   </div></div>
   <div class="actions" id="nav"><button id="bk">Atrás</button><button class="pri" id="nx">Siguiente</button></div>
 </div>
@@ -2722,7 +2722,7 @@ function draw(){fp.cotaHits=[];var c=fp.cv.getContext('2d');paint(c,false);fp.m.
  if(fp.raw&&fp.raw.length>1){c.save();c.strokeStyle='rgba(37,99,235,.65)';c.lineWidth=3;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(fp.raw[0].x,fp.raw[0].y);fp.raw.forEach(function(p){c.lineTo(p.x,p.y)});c.stroke();c.restore()}}
 function sync(){clean();draw();bars()}
 function refit(){if(window.requestAnimationFrame)requestAnimationFrame(function(){fit()});else fit()}
-function bars(){var b=fp.ov.querySelector('.fpsel');if(!b)return;var ub=fp.ov.querySelector('[data-a="undo"]'),rb=fp.ov.querySelector('[data-a="redo"]');if(ub)ub.disabled=!fp.hist.length;if(rb)rb.disabled=!fp.redo.length;var s=fp.sel;b.hidden=!s;refit();if(!s)return;
+function bars(){var un0=fp.ov.querySelector('[data-a="unit"]');if(un0)un0.textContent=T('Medidas')+': '+(fp.m.u==='ft'?T('pies'):T('pulgadas'));var b=fp.ov.querySelector('.fpsel');if(!b)return;var ub=fp.ov.querySelector('[data-a="undo"]'),rb=fp.ov.querySelector('[data-a="redo"]');if(ub)ub.disabled=!fp.hist.length;if(rb)rb.disabled=!fp.redo.length;var s=fp.sel;b.hidden=!s;refit();if(!s)return;
  var q=function(a){return b.querySelector('[data-a="'+a+'"]')};q('dep').hidden=q('rot').hidden=q('dup').hidden=s.t!=='c';q('hing').hidden=!(s.t==='c'&&doorsOf(fp.m.cabs[s.i])===1);q('pos').hidden=!(s.t==='c'&&!!wallObj(fp.m.cabs[s.i]));var hn=b.querySelector('.fph');if(s.t!=='c')hn.textContent='';
  if(s.t==='w'){b.querySelector('.fpl').textContent=T('Pared')+' '+(fp.m.walls[s.i].n||s.i+1)+': '+fmt(lenOf(fp.m.walls[s.i]));q('meas').hidden=false;q('edtx').hidden=true}
  else if(s.t==='c'){var c=fp.m.cabs[s.i];var wn=wallOfCab(c);b.querySelector('.fpl').textContent=c.n+': '+fmt(c.w)+' x '+fmt(c.d)+(wn?' · '+T('Pared')+' '+wn:'');q('meas').hidden=false;q('meas').textContent=T('Ancho');q('edtx').hidden=true}
@@ -2892,5 +2892,5 @@ var _ld=load;load=function(q){if(!q.flat)q.flat=[];_ld(q);window.drawFlat()};
 window.flatFromPlan=function(rows,pid){cur.flat=(cur.flat||[]).filter(function(f){return f.fp!==pid}).concat(rows);window.drawFlat()};
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 11:39</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 11:55</div></body>
 </html>
