@@ -2851,7 +2851,7 @@ function onBtn(e){var b=e.target.closest('button');if(!b||!fp)return;var mn=fp.o
  else if(a==='qlf')toQuote('lf');
  else if(a==='cancel')close();
  else if(a==='del'){if(window.confirm(T('¿Eliminar este dibujo?'))){cur.sk.splice(fp.idx,1);cur.skDirty=true;close();sketchRender()}}
- else if(a==='ok')done()}
+ else if(a==='ok'){if(typeof stp!=='undefined'&&stp===4&&cur&&!cur.mode&&fp.m.cabs.length){toQuote('cab');if(fp&&!cur.mode)done();return}done()}}
 function done(q){if(!fp.m.walls.length&&!fp.m.texts.length&&!fp.m.cabs.length){close();return}
  var u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(toSvg());
  if(u.length>=690000){window.alert(T('El dibujo es demasiado grande.'));return}
@@ -2892,5 +2892,5 @@ var _ld=load;load=function(q){if(!q.flat)q.flat=[];_ld(q);window.drawFlat()};
 window.flatFromPlan=function(rows,pid){cur.flat=(cur.flat||[]).filter(function(f){return f.fp!==pid}).concat(rows);window.drawFlat()};
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 11:01</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 11:39</div></body>
 </html>
