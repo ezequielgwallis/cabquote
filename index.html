@@ -579,6 +579,13 @@ async function share(f,title,text){
  try{await PL.Share.share({title:title||f.name,text:text||'',url:u.uri,dialogTitle:'Enviar PDF'})}
  catch(e){if(/cancel/i.test(String(e&&(e.message||e))||''))throw Object.assign(new Error('cancel'),{name:'AbortError'});throw e}}
 window.cqNat={on:on,share:share};
+/* En el APK, window.print() no hace nada: se abre el diálogo de impresión de Android (ahí eliges "Guardar como PDF") */
+var _print=window.print;
+window.print=function(){
+ var pl=on()&&window.Capacitor.Plugins&&Capacitor.Plugins.CqPrint;
+ if(pl){var nm='Cotizacion';try{nm='Cotizacion-'+((window.cur&&cur.num)||'')}catch(e){}
+  pl.print({name:nm}).catch(function(){if(window.sharePdf)window.sharePdf()});return}
+ return _print.apply(window,arguments)};
 })();
 </script>
 <script>
@@ -904,7 +911,7 @@ $('upd').onclick=function(){cur.snap=null;$('snapn').hidden=true;var f=$('fin').
 $('save').onclick=save;
 $('dup').onclick=function(){var c=cl(cur);delete c.id;delete c.num;delete c.createdAt;c.status='draft';c.snap=null;c.client={name:$('cn').value,phone:$('cp').value,email:$('ce').value,addr:$('ca').value};c.delivery='';c.opts=collectOpts();c.project=$('pn').value;c.fin=$('fin').value;c.hw=$('hw').value;c.margin=$('mar').value;c.tax=$('tax').value;load(c);msg('Copia lista. Guárdala para crearla.')};
 $('cv').onclick=function(){var c=document.body.classList.toggle('cli');this.textContent=c?'Vista interna':'Vista cliente'};
-try{$('incn').checked=localStorage.getItem('cq_incn')!=='0'}catch(e){}$('incn').onchange=function(){try{localStorage.setItem('cq_incn',this.checked?'1':'0')}catch(e){}};$('prn').onclick=function(){if(window.cqNat&&cqNat.on()&&window.sharePdf){window.sharePdf();return}if(window.buildPrint)buildPrint();if(window.cqAutoSave)cqAutoSave();window.print()};
+try{$('incn').checked=localStorage.getItem('cq_incn')!=='0'}catch(e){}$('incn').onchange=function(){try{localStorage.setItem('cq_incn',this.checked?'1':'0')}catch(e){}};$('prn').onclick=function(){if(window.buildPrint)buildPrint();if(window.cqAutoSave)cqAutoSave();window.print()};
 $('del').onclick=function(){if(!delArmed){delArmed=true;this.textContent='¿Seguro? Toca otra vez';return}
 delQuote(cur.id).then(function(){msg('Cotización eliminada');loadQuotes();show('list')}).catch(function(){msg('No se pudo eliminar.')})};
 $('q').oninput=drawList;
@@ -2941,5 +2948,5 @@ var _ld=load;load=function(q){if(!q.flat)q.flat=[];_ld(q);window.drawFlat()};
 window.flatFromPlan=function(rows,pid){cur.flat=(cur.flat||[]).filter(function(f){return f.fp!==pid}).concat(rows);window.drawFlat()};
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 14:35</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 20-Dec 14:47</div></body>
 </html>
