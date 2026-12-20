@@ -2404,14 +2404,14 @@ if(window.__texReady)texMerge();
 (function(){
  function $$(i){return document.getElementById(i)}
  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
- function build(){var v=$$('v-shop');if(!v||$$('texsec'))return;
+ function build(){var v=$$('coled');if(!v||$$('texsec'))return;
   var d=document.createElement('div');d.className='sec';d.id='texsec';
   d.innerHTML='<h2>Texturas de puertas</h2><p class="hint" style="margin:0 0 8px">Sube las fotos de tus colores para que se vean al cotizar. Puedes subir varias imágenes (el nombre del archivo es el nombre del color) o un archivo .mzktex exportado de Mozaik.</p>'
   +'<div class="grid"><div><label for="txb">Marca</label><select id="txb"></select></div><div><label for="txn">Nombre del color (si es una sola imagen)</label><input id="txn" placeholder="Opcional"></div></div>'
   +'<label for="txf" style="margin-top:8px">Imágenes o archivo .mzktex</label><input id="txf" type="file" multiple accept="image/*,.mzktex,.zip">'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="txa" type="checkbox" checked style="width:auto"> Agregar los colores nuevos a la lista de la marca</label>'
   +'<div class="btns" style="margin-top:8px"><button id="txg" type="button">Subir texturas</button><button id="txd" type="button">Borrar las subidas de esta marca</button></div><p class="hint" id="txs" style="margin:8px 0 0"></p>';
-  v.appendChild(d);fill();
+  v.parentNode.insertBefore(d,v.nextSibling);fill();
   $$('txg').onclick=go;$$('txd').onclick=del;$$('txb').onchange=stat}
  function fill(){var s=$$('txb');if(!s)return;var v=s.value;s.innerHTML=(typeof DM!=='undefined'?DM:[]).map(function(b){return '<option>'+esc(b)+'</option>'}).join('');if(v)s.value=v;stat()}
  function stat(){var b=($$('txb')||{}).value,n=Object.keys((P.tex||{})[b]||{}).length;if($$('txs'))$$('txs').textContent=n?n+' texturas subidas para '+b+'.':'Todavía no has subido texturas para '+b+'.'}
@@ -2461,7 +2461,7 @@ if(window.__texReady)texMerge();
  function del(){var b=$$('txb').value;if(!(P.tex&&P.tex[b]&&Object.keys(P.tex[b]).length)){stat();return}
   var bt=$$('txd');if(bt.dataset.arm!==b){bt.dataset.arm=b;bt.textContent='¿Seguro? Toca otra vez';setTimeout(function(){bt.dataset.arm='';bt.textContent='Borrar las subidas de esta marca'},4000);return}
   delete P.tex[b];bt.dataset.arm='';bt.textContent='Borrar las subidas de esta marca';queueSave();stat();document.dispatchEvent(new Event('change'))}
- var o=window.drawMz;window.drawMz=function(){if(o)o.apply(this,arguments);build();fill()};
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.tabs button[data-v="price"]'))setTimeout(function(){build();fill()},50)},true);
  build()
 })();
 
@@ -2481,5 +2481,5 @@ document.addEventListener('input',sched,true);document.addEventListener('change'
 all();
 })();
 </script>
-<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 19-Dec 15:14</div></body>
+<div style="position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:11px;opacity:.6;pointer-events:none;z-index:5">v 19-Dec 20:04</div></body>
 </html>
