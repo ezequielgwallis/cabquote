@@ -4,8 +4,8 @@
 <!-- © 2026 CabQuote. Todos los derechos reservados. All rights reserved. Prohibida su copia, modificación o distribución sin autorización escrita. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="cq-label" content="v 21-Dec 21:22">
-<meta name="cq-build" content="1797906165">
+<meta name="cq-label" content="v 22-Dec 15:57">
+<meta name="cq-build" content="1797973064">
 <script>/* cq-boot: en el APK, si hay una versión descargada más nueva que la del APK, se usa esa */
 (function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||window.__cqOtaLive)return;
 var m=document.querySelector('meta[name=cq-build]'),B=m?+m.content:0,L=localStorage,h=L.getItem('cq_ota_html'),b=+L.getItem('cq_ota_build')||0;window.__cqApkBuild=window.__cqApkBuild||B;
@@ -1163,7 +1163,7 @@ $('aGo').onclick=async function(){
  if(authMode==='fg'){
   if(!em){authMsg('Escribe tu email.');return}
   authMsg('Un momento...');
-  try{var rf=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  try{var rf=await SB.auth.resetPasswordForEmail(em,{redirectTo:cqPub()});
    authMsg(rf.error?(/rate|seconds|too many/i.test(rf.error.message||'')?'Espera un minuto antes de pedir otro enlace.':rf.error.message):'Si ese email tiene cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también spam.')}
   catch(e){authMsg('No se pudo conectar. Revisa tu internet.')}
   return}
@@ -1671,7 +1671,7 @@ function drawShops(){
  var act=PL.shops.filter(function(s){return s.active}).length,nc=PL.cust.filter(function(c){return c.profile_id}).length;
  var h='<div class="sec"><h2>Resumen</h2><p style="margin:0"><b>'+PL.shops.length+'</b> talleres ('+act+' activos, '+(PL.shops.length-act)+' bloqueados) · <b>'+nc+'</b> clientes</p></div>';
  h+='<div class="sec"><h2>Agregar taller</h2><div style="display:flex;gap:8px"><input id="nsName" placeholder="Nombre del taller" aria-label="Nombre del taller"><button class="pri" data-act="newshop" type="button">Crear</button></div>';
- if(NEWSHOP){var lk=location.origin+location.pathname+'?owner='+NEWSHOP.admin_code;
+ if(NEWSHOP){var lk=cqPub()+'?owner='+NEWSHOP.admin_code;
   h+='<div class="sec" style="margin:12px 0 0"><p style="margin:0 0 4px"><b>'+esc(NEWSHOP.name)+'</b> creado. Entrega este código al dueño (se usa una sola vez):</p><div class="codebox">'+esc(NEWSHOP.admin_code)+'</div><p class="hint" style="margin:8px 0 4px">O envíale este enlace:</p><input readonly value="'+esc(lk)+'"><p class="hint" style="margin:6px 0 0">Él crea su cuenta y elige "Soy dueño".</p></div>'}
  h+='</div>';
  h+=PL.shops.map(function(s){
@@ -1767,7 +1767,7 @@ async function start(info){
  if(ROLE==='shop_admin'){SHOPC.email=SHOPC.email||P.cem||'';SHOPC.phone=SHOPC.phone||P.cph||'';if(!validEmail(P.cem))setTimeout(function(){show('shop');msg('Registra el email del taller (obligatorio).')},700)}
  $('codes').hidden=ROLE!=='shop_admin';$('shopc').hidden=ROLE!=='shop_admin';
  loadTeam();
- if(ROLE==='shop_admin'){$('codeC').textContent=info.invite_code||'';$('codeS').textContent=info.staff_code||'';$('linkC').value=location.origin+location.pathname+'?shop='+(info.invite_code||'');window.SHOPINFO=info}
+ if(ROLE==='shop_admin'){$('codeC').textContent=info.invite_code||'';$('codeS').textContent=info.staff_code||'';$('linkC').value=cqPub()+'?shop='+(info.invite_code||'');window.SHOPINFO=info}
  if(cust){
   ['rc','rg','rs','rt','rd'].forEach(function(i){var l=$(i).closest('.l');if(l)l.hidden=true});
   $('mar').closest('.sec').hidden=true;$('mat').closest('.sec').hidden=true;$('lfsec').remove();$('miss').hidden=true;
@@ -1814,7 +1814,7 @@ load=function(q){_loadCli(q);var h=!!regCust(q);['cp','ca','ce'].forEach(functio
 (function(){
  var INV=null;
  function en(){return window.I18N&&I18N.get&&I18N.get()==='en'}
- function base(){return location.origin+location.pathname}
+ function base(){return cqPub()}
  function inviteText(role,name,shop,link,code){
   var E=en(),hi=name?(E?'Hi '+name+',':'Hola '+name+','):(E?'Hi,':'Hola,');
   var t=E?hi+'\nWe invite you to use CabQuote, to quote your carpentry projects in minutes.\n\n1. Open: '+link+'\n2. Create your account.\n3. If it asks for an access code, enter: '+code
@@ -2391,11 +2391,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   /* Slim Shaker: stiles y rails son tan angostos que se cortan en una tira de 3" (3 1/4" si el marco es 1 1/2") y luego se parte en 2 */
  window.slimBlank=function(S){return Math.abs(S-1.5)<1e-6?3.25:3};
  window.doorKind=function(st){return KIND[st]||''};
- /* piezas de una puerta terminada W × H. t:'34' sale de la placa de la puerta, t:'14' del 1/4 del mismo color */
+ /* VETA UNIFORME: todas las piezas siguen la veta de la cara (vertical u horizontal). a = medida a lo largo de la veta. piezas de una puerta terminada W × H. t:'34' sale de la placa de la puerta, t:'14' del 1/4 del mismo color */
  window.doorParts=function(st,W,H,horiz){var k=KIND[st],S=doorFrame();if(!k||!(S>0)||!(W-2*S>0.5)||!(H-2*S>0.5))return null;
   var d=dcon(),o;
-  if(k==='slim'){var B=slimBlank(S);o=[{n:'Tira de stiles',q:1,a:H,b:B,t:'34',note:'se corta en 2 stiles de '+fmtIn(H)+' × '+fmtIn(S)},{n:'Tira de rails',q:1,a:W-2*S,b:B,t:'34',note:'se corta en 2 rails de '+fmtIn(W-2*S)+' × '+fmtIn(S)}]}
-  else o=[{n:'Stile',q:2,a:H,b:S,t:'34'},{n:'Rail',q:2,a:W-2*S,b:S,t:'34'}];
+  if(k==='slim'){var B=slimBlank(S);o=[(horiz?{n:'Tira de stiles',q:1,a:B,b:H,t:'34',note:'se corta en 2 stiles de '+fmtIn(H)+' × '+fmtIn(S)+' (veta horizontal)'}:{n:'Tira de stiles',q:1,a:H,b:B,t:'34',note:'se corta en 2 stiles de '+fmtIn(H)+' × '+fmtIn(S)}),(horiz?{n:'Tira de rails',q:1,a:W-2*S,b:B,t:'34',note:'se corta en 2 rails de '+fmtIn(W-2*S)+' × '+fmtIn(S)+' (veta horizontal)'}:{n:'Tira de rails',q:1,a:B,b:W-2*S,t:'34',note:'se corta en 2 rails de '+fmtIn(W-2*S)+' × '+fmtIn(S)+' (veta vertical)'})]}
+  else o=[horiz?{n:'Stile',q:2,a:S,b:H,t:'34'}:{n:'Stile',q:2,a:H,b:S,t:'34'},horiz?{n:'Rail',q:2,a:W-2*S,b:S,t:'34'}:{n:'Rail',q:2,a:S,b:W-2*S,t:'34'}];
   if(k==='5p'){var pw=W-2*S+2*d.g-d.c,ph=H-2*S+2*d.g-d.c;o.push(horiz?{n:'Panel',q:1,a:pw,b:ph,t:'14'}:{n:'Panel',q:1,a:ph,b:pw,t:'14'})}
   else o.push(horiz?{n:'Panel',q:1,a:W,b:H,t:'34'}:{n:'Panel',q:1,a:H,b:W,t:'34'});
   return o};
@@ -2405,7 +2405,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var L=cur.doors||[],NM=dNames(L),h='',rows=(DD&&DD.rows)||[];
   rows.forEach(function(r,i){if(!r.ok)return;var x=L[i],pr=dSl(x)?null:doorParts(st,r.w,r.h,x.v==='H');if(!pr)return;
    h+='<p style="margin:10px 0 2px"><b>'+NM[i]+'</b> · '+fmtIn(r.w)+'" × '+fmtIn(r.h)+'" · cant. '+r.q+'</p>';
-   pr.forEach(function(pp){h+='<div class="l"><span>'+(pp.q*r.q)+' × '+pp.n+' ('+(pp.t==='14'?'1/4':'3/4')+')'+(pp.note?' <small>· '+pp.note+'</small>':'')+'</span><b>'+fmtIn(pp.a)+' × '+fmtIn(pp.b)+'</b></div>'})});
+   pr.forEach(function(pp){h+='<div class="l"><span>'+(pp.q*r.q)+' × '+pp.n+' ('+(pp.t==='14'?'1/4':'3/4')+')'+(pp.note?' <small>· '+pp.note+'</small>':'')+'</span><b>'+fmtIn(Math.max(pp.a,pp.b))+' × '+fmtIn(Math.min(pp.a,pp.b))+'</b></div>'})});
   return h?'<details><summary>Ver despiece de puertas</summary>'+h+'<p class="hint">'+(k==='5p'?'Shaker 5P: stiles de alto completo, rails entre stiles y panel de 1/4" en ranura de '+fmtIn(dcon().g)+'" (holgura '+fmtIn(dcon().c)+'").':'Slim Shaker: panel de 3/4" del tamaño de la puerta; stiles y rails de 3/4" clavados en el vaciado del perímetro. Por ser tan angostos, se cortan en una tira de 3" (3 1/4" si el marco es de 1 1/2") y luego se parten en 2 al ancho del marco.')+' Estas piezas no se suman a los pies cuadrados.</p></details>':''};
  /* ---- Mozaik: órdenes de puertas ---- */
  function X(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -3157,6 +3157,9 @@ window.addEventListener('load',function(){
  setTimeout(function(){window.cqOtaCheck(false)},4000)});
 })();
 </script>
+<script>/* URL pública: en la APK location.origin es https://localhost */
+function cqPub(){try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()||/^https?:\/\/localhost(:|\/|$)/.test(location.href))return 'https://ezequielgwallis.github.io/cabquote/'}catch(e){}return location.origin+location.pathname}
+</script>
 <script>/* Datos de la versión (Opciones) */
 (function(){function $(i){return document.getElementById(i)}function tr(x){try{return typeof T==='function'?T(x):x}catch(e){return x}}
 function nat(){try{var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}}
@@ -3175,6 +3178,6 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 window.addEventListener('load',function(){fill();setTimeout(fill,6000)});
 })();
 </script>
-<div id="cqv" hidden>v 21-Dec 21:22</div>
+<div id="cqv" hidden>v 22-Dec 15:57</div>
 <script>if(window.__cqOtaLive)document.write('<plaintext style="display:none">')</script></body>
 </html>
