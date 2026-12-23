@@ -4,8 +4,8 @@
 <!-- © 2026 CabQuote. Todos los derechos reservados. All rights reserved. Prohibida su copia, modificación o distribución sin autorización escrita. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="cq-label" content="v 22-Dec 17:36">
-<meta name="cq-build" content="1797978964">
+<meta name="cq-label" content="v 22-Dec 19:36">
+<meta name="cq-build" content="1797986195">
 <script>/* cq-boot: en el APK, si hay una versión descargada más nueva que la del APK, se usa esa */
 (function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||window.__cqOtaLive)return;
 var m=document.querySelector('meta[name=cq-build]'),B=m?+m.content:0,L=localStorage,h=L.getItem('cq_ota_html'),b=+L.getItem('cq_ota_build')||0;window.__cqApkBuild=window.__cqApkBuild||B;
@@ -475,7 +475,7 @@ details[open]>summary::before{transform:rotate(90deg)}
     <p class="hint pnote" hidden>El taller revisará tu solicitud y te enviará el precio.</p>
     <div class="l big pv"><span>Total</span><span id="rtot"></span></div>
     <div class="l pv"><span>Depósito (<span id="dp"></span>%)</span><b id="rd"></b></div>
-    <div class="actions"><button class="pri" id="save">Guardar cotización</button><button class="pri" id="send" hidden>Enviar al taller</button><button id="dup" hidden style="display:none!important">Duplicar</button><button id="cv">Vista cliente</button><button id="prn">Imprimir o PDF</button><button id="sendm" type="button" class="pri" aria-expanded="false">Enviar ▾</button><button id="exm" type="button">Exportar a Mozaik</button><button id="del" hidden style="display:none!important">Eliminar</button><div id="sendp" hidden><button id="snp" type="button" hidden>Compartir el PDF (otras apps)</button><button id="sne" type="button">Por Email</button><button id="snw" type="button">Por WhatsApp</button></div></div><label class="hint" id="incw" style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:8px;width:100%;flex-basis:100%"><input type="checkbox" id="incn" checked style="width:auto;min-width:0;flex:none;margin:0"> Incluir el acomodo en placas (corte CNC) en el PDF</label>
+    <div class="actions"><button class="pri" id="save">Guardar cotización</button><button class="pri" id="send" hidden>Enviar al taller</button><button id="dup" hidden style="display:none!important">Duplicar</button><button id="cv">Vista cliente</button><button id="prn">Imprimir o PDF</button><button id="sendm" type="button" class="pri" aria-expanded="false">Enviar ▾</button><button id="exm" type="button">Exportar a Mozaik</button><button id="exo" type="button" hidden>Optimizer de Mozaik</button><button id="del" hidden style="display:none!important">Eliminar</button><div id="sendp" hidden><button id="snp" type="button" hidden>Compartir el PDF (otras apps)</button><button id="sne" type="button">Por Email</button><button id="snw" type="button">Por WhatsApp</button></div></div><label class="hint" id="incw" style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:8px;width:100%;flex-basis:100%"><input type="checkbox" id="incn" checked style="width:auto;min-width:0;flex:none;margin:0"> Incluir el acomodo en placas (corte CNC) en el PDF</label>
   </div></div>
   <div class="actions" id="nav"><button id="bk">Atrás</button><button class="pri" id="nx">Siguiente</button></div>
 </div>
@@ -3167,6 +3167,44 @@ window.addEventListener('load',function(){
  setTimeout(function(){window.cqOtaCheck(false)},4000)});
 })();
 </script>
+<script>/* Exportar órdenes de puertas al Optimizer de Mozaik (Parts XML, mm). Una pieza = un <Part>; Length = medida a lo largo de la veta, Width = a lo ancho */
+(function(){
+ function $$(i){return document.getElementById(i)}
+ function X(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+ function mm(v){return String(Math.round(v*25.4*10000)/10000)}
+ function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function safe(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
+ function partXml(id,p,mat){var L=mm(p.a),W=mm(p.b),e='<Part PartID="'+id+'" PartNumbers="'+id+'" Quan="'+p.q+'" Name="'+X(p.nm)+'" Width="'+W+'" Length="'+L+'" EdgeBand="PV-0,0,0,0" Color="None" AssyNo="'+p.asy+'" Comment="'+X(p.cm||'')+'" UserAdded="False" RemakeJobName="" TextureName="" TextureID="0">\n';
+  e+='    <Shape Version="2" Name="" Type="1" RadiusX="0" RadiusY="0" Source="1" Data1="0" Data2="0" RotAng="0" DoNotTranslateTo00="False">\n';
+  [['0','0','Right'],[L,'0','Top'],[L,W,'Left'],['0',W,'Bottom']].forEach(function(q,i){e+='      <ShapePoint ID="'+i+'" X="'+q[0]+'" Y="'+q[1]+'" PtType="0" Data="0" EdgeType="0" Anchor="" EBand="0" X_Eq="" Y_Eq="" Data_Eq="" LAdj="0" RAdj="0" TAdj="0" BAdj="0" Scribe="0" Source="0" BoreHoles="0" EBandLock="False" SideName="'+q[2]+'" />\n'});
+  return e+'    </Shape>\n  </Part>\n'}
+ function fileXml(mat,parts){var s='<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<Parts MaterialName="'+X(mat)+'">\n';parts.forEach(function(p,i){s+='  '+partXml(i+1,p,mat)});return s+'</Parts>\n'}
+ /* piezas de la orden: t34 (marcos y puertas completas) y t14 (paneles de 1/4") */
+ window.optBuildDoors=function(){var L=cur.doors||[],st=$$('o_door').value,NM=dNames(L),t34=[],t14=[],skip=[];
+  L.forEach(function(x,i){var w=dIn(x.w),h=dIn(x.h),q=Math.max(1,parseInt(x.q,10)||1);if(!(w>0&&h>0)){skip.push(NM[i]);return}
+   var pr=dSl(x)?null:doorParts(st,w,h,x.v==='H');
+   if(pr)pr.forEach(function(pp){(pp.t==='14'?t14:t34).push({nm:NM[i]+' '+pp.n,q:pp.q*q,a:pp.a,b:pp.b,asy:i+1,cm:pp.note||''})});
+   else t34.push(x.v==='H'?{nm:NM[i],q:q,a:w,b:h,asy:i+1,cm:'veta horizontal'}:{nm:NM[i],q:q,a:h,b:w,asy:i+1,cm:''})});
+  return{t34:t34,t14:t14,skip:skip}};
+ window.optExport=async function(){if(!cur)return;if(!$$('o_door').value){msg('Elige el estilo de puerta en Opciones antes de exportar.');return}
+  var r=optBuildDoors();if(!r.t34.length&&!r.t14.length){msg('No hay puertas con ancho y alto para exportar.');return}
+  var base=(($$('o_dmat')&&$$('o_dmat').value)||'')+((typeof CV!=='undefined'&&CV.c_door)?' '+(CV.c_door==='Other'?(CV.c_door_o||''):CV.c_door):''),
+   k34='cq_opt34|'+base,k14='cq_opt14|'+base,m34=null,m14=null;
+  if(r.t34.length){m34=window.prompt('Nombre EXACTO del material de 3/4" (puertas y marcos) en tu Mozaik:',lsGet(k34)||base);if(m34==null)return;m34=m34.trim();if(!m34)return;lsSet(k34,m34)}
+  if(r.t14.length){m14=window.prompt('Nombre EXACTO del material del panel de 1/4" en tu Mozaik:',lsGet(k14)||(base?base+' 1/4':''));if(m14==null)return;m14=m14.trim();if(!m14)return;lsSet(k14,m14)}
+  if(window.cqAutoSave)await cqAutoSave();
+  var nm=safe($$('cn').value||$$('pn').value),pre='Optimizer'+(cur.num?'-'+cur.num:'')+(nm?'-'+nm:''),n=0;
+  if(m34){cqSaveFile(new Blob([fileXml(m34,r.t34)],{type:'application/xml'}),pre+'-34-'+safe(m34)+'.xml','application/xml');n++}
+  if(m14){cqSaveFile(new Blob([fileXml(m14,r.t14)],{type:'application/xml'}),pre+'-14-'+safe(m14)+'.xml','application/xml');n++}
+  var nat=window.cqNat&&cqNat.on();
+  if(nat){var q=window.__q||[];window.__q=[];cqNat.share(q,'Piezas para el Optimizer de Mozaik','').catch(function(){})}
+  msg((nat?'Elige dónde enviar ':'Se descargaron ')+n+' archivo'+(n>1?'s':'')+' XML para el Optimizer de Mozaik'+(r.t14.length&&r.t34.length?' (uno por material: 3/4" y 1/4")':'')+'. En el Optimizer: pestaña Parts → Import Parts → From XML.'+(r.skip.length?' Sin ancho o alto, no se exportó: '+r.skip.join(', ')+'.':''))};
+ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#exo'))optExport()});
+ function vis(){var b=$$('exo'),m=$$('exm');if(!b||!m)return;var d=false;try{d=!!(cur&&isD())}catch(e){}b.hidden=!(d&&!m.hidden)}
+ setInterval(vis,700);
+})();
+</script>
 <script>/* URL pública: en la APK location.origin es https://localhost */
 function cqPub(){try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()||/^https?:\/\/localhost(:|\/|$)/.test(location.href))return 'https://ezequielgwallis.github.io/cabquote/'}catch(e){}return location.origin+location.pathname}
 </script>
@@ -3188,6 +3226,6 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 window.addEventListener('load',function(){fill();setTimeout(fill,6000)});
 })();
 </script>
-<div id="cqv" hidden>v 22-Dec 17:36</div>
+<div id="cqv" hidden>v 22-Dec 19:36</div>
 <script>if(window.__cqOtaLive)document.write('<plaintext style="display:none">')</script></body>
 </html>
