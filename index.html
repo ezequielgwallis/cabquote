@@ -4,8 +4,8 @@
 <!-- © 2026 CabQuote. Todos los derechos reservados. All rights reserved. Prohibida su copia, modificación o distribución sin autorización escrita. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="cq-label" content="v 22-Dec 19:36">
-<meta name="cq-build" content="1797986195">
+<meta name="cq-label" content="v 22-Dec 19:47">
+<meta name="cq-build" content="1797986826">
 <script>/* cq-boot: en el APK, si hay una versión descargada más nueva que la del APK, se usa esa */
 (function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||window.__cqOtaLive)return;
 var m=document.querySelector('meta[name=cq-build]'),B=m?+m.content:0,L=localStorage,h=L.getItem('cq_ota_html'),b=+L.getItem('cq_ota_build')||0;window.__cqApkBuild=window.__cqApkBuild||B;
@@ -3175,10 +3175,8 @@ window.addEventListener('load',function(){
  function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  function safe(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
- function partXml(id,p,mat){var L=mm(p.a),W=mm(p.b),e='<Part PartID="'+id+'" PartNumbers="'+id+'" Quan="'+p.q+'" Name="'+X(p.nm)+'" Width="'+W+'" Length="'+L+'" EdgeBand="PV-0,0,0,0" Color="None" AssyNo="'+p.asy+'" Comment="'+X(p.cm||'')+'" UserAdded="False" RemakeJobName="" TextureName="" TextureID="0">\n';
-  e+='    <Shape Version="2" Name="" Type="1" RadiusX="0" RadiusY="0" Source="1" Data1="0" Data2="0" RotAng="0" DoNotTranslateTo00="False">\n';
-  [['0','0','Right'],[L,'0','Top'],[L,W,'Left'],['0',W,'Bottom']].forEach(function(q,i){e+='      <ShapePoint ID="'+i+'" X="'+q[0]+'" Y="'+q[1]+'" PtType="0" Data="0" EdgeType="0" Anchor="" EBand="0" X_Eq="" Y_Eq="" Data_Eq="" LAdj="0" RAdj="0" TAdj="0" BAdj="0" Scribe="0" Source="0" BoreHoles="0" EBandLock="False" SideName="'+q[2]+'" />\n'});
-  return e+'    </Shape>\n  </Part>\n'}
+ function partXml(id,p,mat){var L=mm(p.a),W=mm(p.b);
+  return '<Part PartID="'+id+'" PartNumbers="'+id+'" Quan="'+p.q+'" Name="'+X(p.nm)+'" Width="'+W+'" Length="'+L+'" EdgeBand="None" Color="None" AssyNo="R0N0" Comment="'+X(p.cm||'')+'" UserAdded="True" RemakeJobName="">\n    <Shape Version="2" Name="" Type="0" RadiusX="0" RadiusY="0" Source="0" Data1="0" Data2="0" RotAng="0" DoNotTranslateTo00="False" />\n  </Part>\n'}
  function fileXml(mat,parts){var s='<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<Parts MaterialName="'+X(mat)+'">\n';parts.forEach(function(p,i){s+='  '+partXml(i+1,p,mat)});return s+'</Parts>\n'}
  /* piezas de la orden: t34 (marcos y puertas completas) y t14 (paneles de 1/4") */
  window.optBuildDoors=function(){var L=cur.doors||[],st=$$('o_door').value,NM=dNames(L),t34=[],t14=[],skip=[];
@@ -3226,6 +3224,6 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 window.addEventListener('load',function(){fill();setTimeout(fill,6000)});
 })();
 </script>
-<div id="cqv" hidden>v 22-Dec 19:36</div>
+<div id="cqv" hidden>v 22-Dec 19:47</div>
 <script>if(window.__cqOtaLive)document.write('<plaintext style="display:none">')</script></body>
 </html>
